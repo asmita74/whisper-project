@@ -1,11 +1,21 @@
 import whisper
+import sys
+import os
 
-model = whisper.load_model("base")
+def transcribe(audio_path: str, model_size: str = "base") -> str:
+    model = whisper.load_model(model_size)
+    result = model.transcribe(audio_path)
+    return result["text"]
 
-result = model.transcribe("sample.mp3")
+if __name__ == "__main__":
+    audio_path = sys.argv[1]
 
-print("Transcribed Text:")
-print(result["text"])
+    text = transcribe(audio_path)
 
-print("\nDetected Language:")
-print(result["language"])
+    out_path = os.path.splitext(audio_path)[0] + "_transcript.txt"
+
+    with open(out_path, "w", encoding="utf-8") as f:
+        f.write(text)
+
+    print(f"Saved transcript to {out_path}")
+    print(text)
